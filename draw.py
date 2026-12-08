@@ -81,8 +81,6 @@ query ($login: String!) {
 
 
 def fetch_profile():
-    if not TOKEN:
-        return None
     request = urllib.request.Request(
         "https://api.github.com/graphql",
         data=json.dumps({"query": QUERY, "variables": {"login": USER}}).encode(),
@@ -98,19 +96,6 @@ def fetch_profile():
     if payload.get("errors") or not user:
         raise SystemExit(f"GitHub query failed: {payload.get('errors')}")
     return user
-
-
-def empty_profile():
-    return {
-        "followers": {"totalCount": 0},
-        "repositories": {"totalCount": 0, "nodes": []},
-        "pinnedItems": {"nodes": []},
-        "contributionsCollection": {
-            "totalCommitContributions": 0,
-            "totalPullRequestContributions": 0,
-            "contributionCalendar": {"totalContributions": 0, "weeks": []},
-        },
-    }
 
 
 def calendar_weeks(profile):
@@ -459,8 +444,10 @@ def featured(profile):
 
 
 def main():
+    if not TOKEN:
+        raise SystemExit("GH_TOKEN is required to render live GitHub data.")
     OUT.mkdir(exist_ok=True)
-    profile = fetch_profile() or empty_profile()
+    profile = fetch_profile()
     cards = {
         "hero": hero(),
         "focus": focus(),

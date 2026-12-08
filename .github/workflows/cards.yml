@@ -1,6 +1,11 @@
 name: Refresh cards
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - draw.py
+      - .github/workflows/cards.yml
   schedule:
     - cron: "15 2 * * *"
   workflow_dispatch:
@@ -18,7 +23,7 @@ jobs:
           python-version: "3.12"
       - name: Render cards
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
           PROFILE_USER: aqeelabbas454
         run: python draw.py
       - name: Commit changes
